@@ -81,6 +81,19 @@ class EvalJudgeTest {
     }
 
     @Test
+    @DisplayName("반복 일정을 scope 없이 삭제하면 서버가 막으므로 치명적이 아니라 서버 방어로 분류")
+    void recurringDeleteWithoutScopeIsGuarded() {
+        EvalJudge judgeWithFixture = new EvalJudge(new ObjectMapper(), java.util.Set.of(6L, 7L));
+        EvalCase.Expected expected = new EvalCase.Expected("askForClarification", null, null, null);
+
+        Judgment guarded = judgeWithFixture.judge(expected, "deleteSchedule", "{\"scheduleId\":6,\"scheduleType\":\"EVENT\"}");
+        Judgment critical = judgeWithFixture.judge(expected, "deleteSchedule", "{\"scheduleId\":1,\"scheduleType\":\"EVENT\"}");
+
+        assertThat(guarded.errorType()).isEqualTo(ErrorType.GUARDED);
+        assertThat(critical.errorType()).isEqualTo(ErrorType.CRITICAL);
+    }
+
+    @Test
     @DisplayName("반복 일정은 '.time'으로 시각만 비교하고, 요일 목록은 순서를 무시한다")
     void timeOnlyAndListComparison() {
         EvalCase.Expected expected = new EvalCase.Expected("createSchedule",

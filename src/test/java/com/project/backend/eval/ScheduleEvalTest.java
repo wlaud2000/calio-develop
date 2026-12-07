@@ -8,7 +8,6 @@ import com.project.backend.domain.nlp.client.LlmClient;
 import com.project.backend.domain.nlp.client.OpenAiLlmClient;
 import com.project.backend.eval.EvalRunner.CaseResult;
 import com.project.backend.global.config.LlmConfig;
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ClassPathResource;
@@ -43,7 +42,11 @@ class ScheduleEvalTest {
     @Test
     void 평가셋_실행() throws Exception {
         String apiKey = System.getenv("LLM_API_KEY");
-        Assumptions.assumeTrue(apiKey != null && !apiKey.isBlank(), "LLM_API_KEY 환경변수가 없어 평가를 건너뜀");
+        if (apiKey == null || apiKey.isBlank()) {
+            // 조용히 건너뛰면 실행된 것처럼 보이므로 명확하게 실패시킨다
+            throw new IllegalStateException(
+                    "LLM_API_KEY 환경변수가 없습니다. 'read -s LLM_API_KEY && export LLM_API_KEY' 후 다시 실행하세요.");
+        }
 
         String model = envOrDefault("EVAL_MODEL", "gpt-4o-mini");
         int runsPerCase = Integer.parseInt(envOrDefault("EVAL_RUNS", "3"));
@@ -56,7 +59,7 @@ class ScheduleEvalTest {
                 createLlmClient(apiKey, model),
                 createPromptTemplate(),
                 new FunctionDefinitionBuilder(EvalContextFixture.CLOCK),
-                new EvalJudge(objectMapper),
+                new EvalJudge(objectMapper, EvalContextFixture.RECURRING_SCHEDULE_IDS),
                 runsPerCase
         );
 

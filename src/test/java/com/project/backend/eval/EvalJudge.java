@@ -27,6 +27,8 @@ import java.util.stream.Collectors;
  * 오답 유형:
  *  - CRITICAL       : 일정이 실제로 잘못 바뀌는 경우 (틀린 실행, 하면 안 되는 실행)
  *  - WRONG_FUNCTION : 해야 할 일을 하지 않음 (등록해야 하는데 일반 답변 등)
+ *  - GUARDED        : AI는 규칙을 어겼지만 서버 방어 로직이 막아서 사용자 피해는 없음
+ *                     (반복 일정을 scope 없이 수정·삭제 → FunctionCallHandler가 되묻기로 전환)
  *  - OVER_CLARIFY   : 바로 실행해도 되는데 되물음
  */
 public class EvalJudge {
@@ -35,15 +37,27 @@ public class EvalJudge {
     private static final String CLARIFY = "askForClarification";
     private static final String TIME_ONLY_SUFFIX = ".time";
 
+    private static final Set<String> SCOPED_ACTIONS = Set.of("updateSchedule", "deleteSchedule");
+
     private final ObjectMapper objectMapper;
+    private final Set<Long> recurringScheduleIds;
 
     public EvalJudge(ObjectMapper objectMapper) {
+        this(objectMapper, Set.of());
+    }
+
+    /**
+     * @param recurringScheduleIds 고정 일정 목록 중 반복 일정 ID. 서버 방어 여부 판단에 쓴다.
+     */
+    public EvalJudge(ObjectMapper objectMapper, Set<Long> recurringScheduleIds) {
         this.objectMapper = objectMapper;
+        this.recurringScheduleIds = recurringScheduleIds;
     }
 
     public enum ErrorType {
         CRITICAL("🔴 잘못된 실행"),
         WRONG_FUNCTION("🟠 함수 선택 오류"),
+        GUARDED("🛡 규칙 위반 (서버 방어됨)"),
         OVER_CLARIFY("🟡 과잉 확인"),
         CALL_ERROR("⚫ 호출 실패"),
         NONE("정답");
@@ -70,13 +84,15 @@ public class EvalJudge {
             return new Judgment(false, ErrorType.WRONG_FUNCTION, "함수 호출 없이 텍스트로 응답");
         }
 
+        Map<String, Object> actualArgs = parseArgs(actualArgsJson);
+
         String expectedFunction = expected.function();
         if (!expectedFunction.equals(actualFunction)) {
-            return new Judgment(false, classifyFunctionMismatch(expectedFunction, actualFunction),
-                    "기대 " + expectedFunction + " / 실제 " + actualFunction);
+            ErrorType type = isServerGuarded(actualFunction, actualArgs)
+                    ? ErrorType.GUARDED
+                    : classifyFunctionMismatch(expectedFunction, actualFunction);
+            return new Judgment(false, type, "기대 " + expectedFunction + " / 실제 " + actualFunction);
         }
-
-        Map<String, Object> actualArgs = parseArgs(actualArgsJson);
         List<String> problems = new ArrayList<>();
 
         expected.argsOrEmpty().forEach((key, expectedValue) -> {
@@ -104,9 +120,30 @@ public class EvalJudge {
             return Judgment.ok();
         }
 
-        // 실행 함수의 인자가 틀리면 사용자 일정이 잘못 바뀐다 → 치명적
-        ErrorType type = ACTIONS.contains(actualFunction) ? ErrorType.CRITICAL : ErrorType.WRONG_FUNCTION;
+        // 실행 함수의 인자가 틀리면 사용자 일정이 잘못 바뀐다 → 치명적 (서버가 막는 경우 제외)
+        ErrorType type;
+        if (isServerGuarded(actualFunction, actualArgs)) {
+            type = ErrorType.GUARDED;
+        } else {
+            type = ACTIONS.contains(actualFunction) ? ErrorType.CRITICAL : ErrorType.WRONG_FUNCTION;
+        }
         return new Judgment(false, type, String.join(", ", problems));
+    }
+
+    /**
+     * FunctionCallHandler.handleUpdate/handleDelete와 같은 조건:
+     * 반복 일정을 scope 없이 수정·삭제하려 하면 서버가 실행하지 않고 범위를 되묻는다.
+     */
+    private boolean isServerGuarded(String actualFunction, Map<String, Object> actualArgs) {
+        if (!SCOPED_ACTIONS.contains(actualFunction)) return false;
+        if (actualArgs.get("scope") != null) return false;
+        Object id = actualArgs.get("scheduleId");
+        if (id == null) return false;
+        try {
+            return recurringScheduleIds.contains(new BigDecimal(id.toString()).longValueExact());
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 
     private ErrorType classifyFunctionMismatch(String expected, String actual) {
@@ -184,8 +221,9 @@ public class EvalJudge {
     private Map<String, Object> parseArgs(String json) {
         if (json == null || json.isBlank()) return Map.of();
         try {
-            return objectMapper.readValue(json, new TypeReference<Map<String, Object>>() {
+            Map<String, Object> parsed = objectMapper.readValue(json, new TypeReference<Map<String, Object>>() {
             });
+            return parsed == null ? Map.of() : parsed;
         } catch (Exception e) {
             return Map.of();
         }

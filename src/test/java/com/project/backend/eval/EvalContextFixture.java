@@ -4,6 +4,7 @@ import com.project.backend.global.config.ClockConfig;
 
 import java.time.Clock;
 import java.time.ZonedDateTime;
+import java.util.Set;
 
 /**
  * 평가 고정 조건.
@@ -19,6 +20,9 @@ public final class EvalContextFixture {
             ZonedDateTime.of(2026, 12, 9, 10, 0, 0, 0, ClockConfig.SEOUL);
 
     public static final Clock CLOCK = Clock.fixed(BASE_TIME.toInstant(), ClockConfig.SEOUL);
+
+    /** 고정 일정 목록 중 반복 일정·반복 할 일 ID (서버 방어 판단용) */
+    public static final Set<Long> RECURRING_SCHEDULE_IDS = Set.of(6L, 7L);
 
     /**
      * 기존 일정 목록. ScheduleContextBuilder가 만드는 형식과 같게 맞춘다.
