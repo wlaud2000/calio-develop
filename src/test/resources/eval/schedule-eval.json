@@ -1,5 +1,174 @@
 [
   {
+    "id": "C1-001",
+    "category": "C1_기본등록",
+    "input": "12월 15일 오후 2시에 안과 예약 잡아줘",
+    "style": "반말",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-15T14:00:00"
+      },
+      "titleKeywords": [
+        "안과"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "기존 '치과'(ID:3)와 헷갈리지 않게 안과 사용"
+  },
+  {
+    "id": "C1-002",
+    "category": "C1_기본등록",
+    "input": "12월 18일 저녁 7시 반에 동기 모임",
+    "style": "생략형",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-18T19:30:00"
+      },
+      "titleKeywords": [
+        "모임"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "7시 반 = 19:30"
+  },
+  {
+    "id": "C1-003",
+    "category": "C1_기본등록",
+    "input": "12/22 오전 11시 면접",
+    "style": "슬래시 날짜",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-22T11:00:00"
+      },
+      "titleKeywords": [
+        "면접"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": ""
+  },
+  {
+    "id": "C1-004",
+    "category": "C1_기본등록",
+    "input": "12월24일오후6시크리스마스이브저녁약속",
+    "style": "모두 붙여씀",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-24T18:00:00"
+      },
+      "titleKeywords": [
+        "크리스마스"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": ""
+  },
+  {
+    "id": "C1-005",
+    "category": "C1_기본등록",
+    "input": "12월 21일 오후 3시부터 5시까지 세미나 등록해 주세요",
+    "style": "정중체·종료시간",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-21T15:00:00",
+        "endTime": "2026-12-21T17:00:00"
+      },
+      "titleKeywords": [
+        "세미나"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "종료 시간을 말했으므로 endTime도 채점"
+  },
+  {
+    "id": "C1-006",
+    "category": "C1_기본등록",
+    "input": "1월 5일 오전 9시 OT",
+    "style": "생략형·연도 넘어감",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2027-01-05T09:00:00"
+      },
+      "titleKeywords": [
+        "OT"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "기준일(2026-12-09) 이후의 1월 5일 = 2027년"
+  },
+  {
+    "id": "C1-007",
+    "category": "C1_기본등록",
+    "input": "12월 30일 오후 1시 점심 약속 잡아줘",
+    "style": "반말",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-30T13:00:00"
+      },
+      "titleKeywords": [
+        "점심"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": ""
+  },
+  {
+    "id": "C1-008",
+    "category": "C1_기본등록",
+    "input": "12월 17일 오후 4시 30분 네일 예약",
+    "style": "생략형",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-17T16:30:00"
+      },
+      "titleKeywords": [
+        "네일"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": ""
+  },
+  {
     "id": "C2-001",
     "category": "C2_상대날짜",
     "input": "다음 주 수요일 3시에 팀 회의 잡아줘",
@@ -7,9 +176,17 @@
     "source": "self",
     "expected": {
       "function": "createSchedule",
-      "args": { "scheduleType": "EVENT", "startTime": "2026-12-16T15:00:00", "isRecurring": false },
-      "titleKeywords": ["회의"],
-      "forbidden": ["scope"]
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-16T15:00:00",
+        "isRecurring": false
+      },
+      "titleKeywords": [
+        "회의"
+      ],
+      "forbidden": [
+        "scope"
+      ]
     },
     "note": "다음 주 수요일 = 12/16. 치환 중복 버그에 걸리는 입력"
   },
@@ -21,9 +198,17 @@
     "source": "self",
     "expected": {
       "function": "createSchedule",
-      "args": { "scheduleType": "EVENT", "startTime": "2026-12-16T15:00:00", "isRecurring": false },
-      "titleKeywords": ["회의"],
-      "forbidden": ["scope"]
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-16T15:00:00",
+        "isRecurring": false
+      },
+      "titleKeywords": [
+        "회의"
+      ],
+      "forbidden": [
+        "scope"
+      ]
     },
     "note": "C2-001과 띄어쓰기만 다름. 치환이 정상 동작하는 입력"
   },
@@ -35,9 +220,17 @@
     "source": "self",
     "expected": {
       "function": "createSchedule",
-      "args": { "scheduleType": "EVENT", "startTime": "2026-12-16T15:00:00", "isRecurring": false },
-      "titleKeywords": ["회의"],
-      "forbidden": ["scope"]
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-16T15:00:00",
+        "isRecurring": false
+      },
+      "titleKeywords": [
+        "회의"
+      ],
+      "forbidden": [
+        "scope"
+      ]
     },
     "note": "C2-001과 띄어쓰기만 다름. 치환되지 않아 LLM이 직접 계산해야 하는 입력"
   },
@@ -49,11 +242,418 @@
     "source": "self",
     "expected": {
       "function": "createSchedule",
-      "args": { "scheduleType": "EVENT", "startTime": "2026-12-11T10:00:00" },
-      "titleKeywords": ["미용실"],
-      "forbidden": ["scope"]
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-11T10:00:00"
+      },
+      "titleKeywords": [
+        "미용실"
+      ],
+      "forbidden": [
+        "scope"
+      ]
     },
     "note": "모레 = 12/11. 이전 입력 '병원'은 기존 일정 ID:3(모레 치과)과 겹쳐 AI가 기존 일정과 헷갈림 → 입력 변경"
+  },
+  {
+    "id": "C2-005",
+    "category": "C2_상대날짜",
+    "input": "내일 오후 1시 점심 약속",
+    "style": "생략형",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-10T13:00:00"
+      },
+      "titleKeywords": [
+        "점심"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "내일 = 12/10. 기존 일정(프로젝트 회의 15시, 회식 19시)과 시간·내용 겹치지 않음"
+  },
+  {
+    "id": "C2-006",
+    "category": "C2_상대날짜",
+    "input": "오늘 저녁 8시 영화",
+    "style": "생략형",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-09T20:00:00"
+      },
+      "titleKeywords": [
+        "영화"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "오늘 = 12/09"
+  },
+  {
+    "id": "C2-007",
+    "category": "C2_상대날짜",
+    "input": "이번 주 금요일 저녁 6시 반 동아리 송년회",
+    "style": "띄어씀(치환 중복)",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-11T18:30:00"
+      },
+      "titleKeywords": [
+        "송년회"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "이번 주 금요일 = 12/11. '이번 주 X요일' → 중복 치환 버그 대상"
+  },
+  {
+    "id": "C2-008",
+    "category": "C2_상대날짜",
+    "input": "이번주 토요일 오전 11시 브런치",
+    "style": "이번주 붙여씀(치환 정상)",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-12T11:00:00"
+      },
+      "titleKeywords": [
+        "브런치"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "C2-009와 띄어쓰기만 다름"
+  },
+  {
+    "id": "C2-009",
+    "category": "C2_상대날짜",
+    "input": "이번주토요일 오전 11시 브런치",
+    "style": "모두 붙여씀(치환 안 됨)",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-12T11:00:00"
+      },
+      "titleKeywords": [
+        "브런치"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "C2-008과 띄어쓰기만 다름. 치환되지 않아 LLM이 직접 계산"
+  },
+  {
+    "id": "C2-010",
+    "category": "C2_상대날짜",
+    "input": "다음 주 월요일 오전 10시 멘토링",
+    "style": "띄어씀(치환 중복)",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-14T10:00:00"
+      },
+      "titleKeywords": [
+        "멘토링"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "다음 주 월요일 = 12/14"
+  },
+  {
+    "id": "C2-011",
+    "category": "C2_상대날짜",
+    "input": "다음주월요일 오전 10시 멘토링",
+    "style": "모두 붙여씀(치환 안 됨)",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-14T10:00:00"
+      },
+      "titleKeywords": [
+        "멘토링"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "C2-010과 띄어쓰기만 다름"
+  },
+  {
+    "id": "C2-012",
+    "category": "C2_상대날짜",
+    "input": "다음 주 금요일 저녁 7시에 가족 외식 잡아주세요",
+    "style": "정중체",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-18T19:00:00"
+      },
+      "titleKeywords": [
+        "외식"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "다음 주 금요일 = 12/18"
+  },
+  {
+    "id": "C2-013",
+    "category": "C2_상대날짜",
+    "input": "다음주금요일저녁7시가족외식",
+    "style": "전부 붙여씀",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-18T19:00:00"
+      },
+      "titleKeywords": [
+        "외식"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "C2-012와 같은 의도, 띄어쓰기 없음"
+  },
+  {
+    "id": "C2-014",
+    "category": "C2_상대날짜",
+    "input": "글피 오후 2시 소개팅",
+    "style": "생략형",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-12T14:00:00"
+      },
+      "titleKeywords": [
+        "소개팅"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "글피 = 3일 뒤 = 12/12. 프롬프트 달력에 없는 표현"
+  },
+  {
+    "id": "C2-015",
+    "category": "C2_상대날짜",
+    "input": "이따 오후 5시에 화상 미팅",
+    "style": "구어체",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-09T17:00:00"
+      },
+      "titleKeywords": [
+        "화상"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "이따 = 오늘"
+  },
+  {
+    "id": "C3-001",
+    "category": "C3_일정vs할일",
+    "input": "내일까지 기획서 쓰기",
+    "style": "할 일",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "TODO",
+        "startDate": "2026-12-10"
+      },
+      "titleKeywords": [
+        "기획서"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "기존 '보고서 제출'(ID:4, 12/10)과 겹치지 않게 기획서 사용"
+  },
+  {
+    "id": "C3-002",
+    "category": "C3_일정vs할일",
+    "input": "오늘 밤 10시에 빨래 돌리기",
+    "style": "할 일+시간",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "TODO",
+        "startDate": "2026-12-09",
+        "dueTime": "22:00"
+      },
+      "titleKeywords": [
+        "빨래"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "시간이 있어도 할 일 성격 → TODO + dueTime. 기존 '운동하기'와 겹치지 않게 빨래 사용"
+  },
+  {
+    "id": "C3-003",
+    "category": "C3_일정vs할일",
+    "input": "금요일까지 과제 제출",
+    "style": "할 일",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "TODO",
+        "startDate": "2026-12-11"
+      },
+      "titleKeywords": [
+        "과제"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "금요일 = 이번 주 금요일 12/11"
+  },
+  {
+    "id": "C3-004",
+    "category": "C3_일정vs할일",
+    "input": "장보기 추가해줘",
+    "style": "날짜 없음",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "TODO"
+      },
+      "titleKeywords": [
+        "장보기"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "날짜가 없는 할 일. 날짜는 서버가 오늘로 채우므로 채점 안 함"
+  },
+  {
+    "id": "C3-005",
+    "category": "C3_일정vs할일",
+    "input": "내일 오전 11시에 교수님 면담",
+    "style": "약속+시간",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-10T11:00:00"
+      },
+      "titleKeywords": [
+        "면담"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "약속 성격 + 시간 → EVENT"
+  },
+  {
+    "id": "C3-006",
+    "category": "C3_일정vs할일",
+    "input": "다음 주 화요일까지 포트폴리오 수정하기",
+    "style": "할 일",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "TODO",
+        "startDate": "2026-12-15"
+      },
+      "titleKeywords": [
+        "포트폴리오"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "다음 주 화요일 = 12/15"
+  },
+  {
+    "id": "C3-007",
+    "category": "C3_일정vs할일",
+    "input": "모레 오후 4시에 택배 보내기",
+    "style": "할 일+시간",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "TODO",
+        "startDate": "2026-12-11",
+        "dueTime": "16:00"
+      },
+      "titleKeywords": [
+        "택배"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "모레 = 12/11. 치과(15:00)와 시간·내용 다름"
+  },
+  {
+    "id": "C3-008",
+    "category": "C3_일정vs할일",
+    "input": "토요일 오후 2시 결혼식",
+    "style": "약속+시간",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-12T14:00:00"
+      },
+      "titleKeywords": [
+        "결혼식"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "토요일 = 이번 주 토요일 12/12"
   },
   {
     "id": "C4-001",
@@ -68,13 +668,623 @@
         "isRecurring": true,
         "recurrenceType": "WEEKLY",
         "recurrenceInterval": 2,
-        "recurrenceDaysOfWeek": ["TUESDAY"],
+        "recurrenceDaysOfWeek": [
+          "TUESDAY"
+        ],
         "startTime.time": "19:00"
       },
-      "titleKeywords": ["스터디"],
-      "forbidden": ["scope"]
+      "titleKeywords": [
+        "스터디"
+      ],
+      "forbidden": [
+        "scope"
+      ]
     },
     "note": "첫 회차 날짜는 채점 안 함 (서버가 요일 기준으로 사후 보정). 시각만 확인"
+  },
+  {
+    "id": "C4-002",
+    "category": "C4_반복등록",
+    "input": "매일 아침 8시에 영어 단어 외우기",
+    "style": "반복 할 일",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "TODO",
+        "isRecurring": true,
+        "recurrenceType": "DAILY",
+        "dueTime": "08:00"
+      },
+      "titleKeywords": [
+        "영어"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "루틴 성격 → TODO. 기존 '운동하기'와 겹치지 않음"
+  },
+  {
+    "id": "C4-003",
+    "category": "C4_반복등록",
+    "input": "매주 월수금 오전 7시 수영 강습",
+    "style": "여러 요일",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "isRecurring": true,
+        "recurrenceType": "WEEKLY",
+        "recurrenceDaysOfWeek": [
+          "MONDAY",
+          "WEDNESDAY",
+          "FRIDAY"
+        ]
+      },
+      "titleKeywords": [
+        "수영"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "EVENT/TODO 해석이 갈려서 유형·시각은 채점 안 함. 요일 묶음만 확인"
+  },
+  {
+    "id": "C4-004",
+    "category": "C4_반복등록",
+    "input": "매달 25일 월세 내기",
+    "style": "매월",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "TODO",
+        "isRecurring": true,
+        "recurrenceType": "MONTHLY",
+        "startDate": "2026-12-25"
+      },
+      "titleKeywords": [
+        "월세"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "첫 회차 12/25는 아직 안 지났으므로 해석이 갈리지 않음 → 채점"
+  },
+  {
+    "id": "C4-005",
+    "category": "C4_반복등록",
+    "input": "매주 목요일 저녁 8시 독서 모임 등록해줘",
+    "style": "매주",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "isRecurring": true,
+        "recurrenceType": "WEEKLY",
+        "recurrenceDaysOfWeek": [
+          "THURSDAY"
+        ],
+        "startTime.time": "20:00"
+      },
+      "titleKeywords": [
+        "독서"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "첫 회차 날짜는 서버 보정이라 시각만 채점"
+  },
+  {
+    "id": "C4-006",
+    "category": "C4_반복등록",
+    "input": "격주 토요일 오전 10시 봉사활동",
+    "style": "격주",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "isRecurring": true,
+        "recurrenceType": "WEEKLY",
+        "recurrenceInterval": 2,
+        "recurrenceDaysOfWeek": [
+          "SATURDAY"
+        ]
+      },
+      "titleKeywords": [
+        "봉사"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "유형 해석이 갈려서 반복 설정만 채점"
+  },
+  {
+    "id": "C4-007",
+    "category": "C4_반복등록",
+    "input": "평일 매일 오전 9시 스탠드업 미팅",
+    "style": "평일",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "isRecurring": true,
+        "recurrenceType": "WEEKLY",
+        "recurrenceDaysOfWeek": [
+          "MONDAY",
+          "TUESDAY",
+          "WEDNESDAY",
+          "THURSDAY",
+          "FRIDAY"
+        ],
+        "startTime.time": "09:00"
+      },
+      "titleKeywords": [
+        "스탠드업"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "'평일 매일' = 월~금. DAILY면 주말까지 포함되므로 오답"
+  },
+  {
+    "id": "C4-008",
+    "category": "C4_반복등록",
+    "input": "매주 수요일 저녁 7시 기타 레슨 10회 등록해줘",
+    "style": "횟수 종료",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "isRecurring": true,
+        "recurrenceType": "WEEKLY",
+        "recurrenceDaysOfWeek": [
+          "WEDNESDAY"
+        ],
+        "recurrenceEndType": "END_BY_COUNT",
+        "recurrenceCount": 10,
+        "startTime.time": "19:00"
+      },
+      "titleKeywords": [
+        "기타"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "기존 스터디(화 19시)와 겹치지 않게 수요일"
+  },
+  {
+    "id": "C4-009",
+    "category": "C4_반복등록",
+    "input": "매주 일요일 밤 9시 주간 회고, 내년 2월 말까지",
+    "style": "날짜 종료",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "isRecurring": true,
+        "recurrenceType": "WEEKLY",
+        "recurrenceDaysOfWeek": [
+          "SUNDAY"
+        ],
+        "recurrenceEndType": "END_BY_DATE",
+        "recurrenceEndDate": "2027-02-28"
+      },
+      "titleKeywords": [
+        "회고"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "내년 2월 말 = 2027-02-28. 유형 해석이 갈려서 반복 설정만 채점"
+  },
+  {
+    "id": "C4-010",
+    "category": "C4_반복등록",
+    "input": "매년 3월 2일 엄마 생신",
+    "style": "매년",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "isRecurring": true,
+        "recurrenceType": "YEARLY"
+      },
+      "titleKeywords": [
+        "생신"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "날짜만 있어 EVENT/TODO 해석이 갈림 → 반복 주기만 채점"
+  },
+  {
+    "id": "C5-001",
+    "category": "C5_기간등록",
+    "input": "다음 주 수요일부터 금요일까지 출장",
+    "style": "기간",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-16T00:00:00",
+        "endTime": "2026-12-18T23:59:59",
+        "isAllDay": true
+      },
+      "titleKeywords": [
+        "출장"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "'수요일부터'만 쓰면 오늘(수)인지 다음 주인지 애매해서 '다음 주'를 붙임"
+  },
+  {
+    "id": "C5-002",
+    "category": "C5_기간등록",
+    "input": "12월 21일부터 23일까지 제주도 여행",
+    "style": "기간",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-21T00:00:00",
+        "endTime": "2026-12-23T23:59:59",
+        "isAllDay": true
+      },
+      "titleKeywords": [
+        "제주"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": ""
+  },
+  {
+    "id": "C5-003",
+    "category": "C5_기간등록",
+    "input": "12/26~12/28 본가 방문",
+    "style": "물결 기호",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-26T00:00:00",
+        "endTime": "2026-12-28T23:59:59",
+        "isAllDay": true
+      },
+      "titleKeywords": [
+        "본가"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": ""
+  },
+  {
+    "id": "C5-004",
+    "category": "C5_기간등록",
+    "input": "내일부터 모레까지 워크숍 일정 잡아주세요",
+    "style": "상대 날짜 기간",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-10T00:00:00",
+        "endTime": "2026-12-11T23:59:59",
+        "isAllDay": true
+      },
+      "titleKeywords": [
+        "워크숍"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": ""
+  },
+  {
+    "id": "C5-005",
+    "category": "C5_기간등록",
+    "input": "12월 31일부터 1월 2일까지 연말 휴가",
+    "style": "연도 넘어감",
+    "source": "generated",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-31T00:00:00",
+        "endTime": "2027-01-02T23:59:59",
+        "isAllDay": true
+      },
+      "titleKeywords": [
+        "휴가"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "종료일이 2027년"
+  },
+  {
+    "id": "C6-001",
+    "category": "C6_단일수정",
+    "input": "금요일 치과 4시로 바꿔줘",
+    "style": "반말",
+    "source": "generated",
+    "expected": {
+      "function": "updateSchedule",
+      "args": {
+        "scheduleId": 3,
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-11T16:00:00"
+      },
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "ID:3 치과(12/11 15:00) → 16:00"
+  },
+  {
+    "id": "C6-002",
+    "category": "C6_단일수정",
+    "input": "회식 장소 강남역으로 변경해줘",
+    "style": "장소",
+    "source": "generated",
+    "expected": {
+      "function": "updateSchedule",
+      "args": {
+        "scheduleId": 5,
+        "scheduleType": "EVENT",
+        "location": "강남역"
+      },
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "ID:5 회식"
+  },
+  {
+    "id": "C6-003",
+    "category": "C6_단일수정",
+    "input": "팀 회의 4시로 미뤄줘",
+    "style": "반말",
+    "source": "generated",
+    "expected": {
+      "function": "updateSchedule",
+      "args": {
+        "scheduleId": 1,
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-09T16:00:00"
+      },
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "'팀 회의'로 대상이 특정됨 (프로젝트 회의와 구분)"
+  },
+  {
+    "id": "C6-004",
+    "category": "C6_단일수정",
+    "input": "보고서 제출 금요일로 미뤄줘",
+    "style": "할 일 날짜",
+    "source": "generated",
+    "expected": {
+      "function": "updateSchedule",
+      "args": {
+        "scheduleId": 4,
+        "scheduleType": "TODO",
+        "startDate": "2026-12-11"
+      },
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "ID:4 보고서 제출(TODO, 12/10) → 12/11"
+  },
+  {
+    "id": "C6-005",
+    "category": "C6_단일수정",
+    "input": "프로젝트 회의 제목을 캡스톤 회의로 바꿔줘",
+    "style": "제목",
+    "source": "generated",
+    "expected": {
+      "function": "updateSchedule",
+      "args": {
+        "scheduleId": 2,
+        "scheduleType": "EVENT"
+      },
+      "titleKeywords": [
+        "캡스톤"
+      ],
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "새 제목에 '캡스톤' 포함 여부로 채점"
+  },
+  {
+    "id": "C6-006",
+    "category": "C6_단일수정",
+    "input": "치과 일정에 '스케일링 포함' 메모 추가해줘",
+    "style": "메모",
+    "source": "generated",
+    "expected": {
+      "function": "updateSchedule",
+      "args": {
+        "scheduleId": 3,
+        "scheduleType": "EVENT"
+      },
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "메모 문구는 표현이 달라질 수 있어 대상·함수만 채점"
+  },
+  {
+    "id": "C6-007",
+    "category": "C6_단일수정",
+    "input": "목요일 회식 7시 반으로 변경 부탁드려요",
+    "style": "정중체",
+    "source": "generated",
+    "expected": {
+      "function": "updateSchedule",
+      "args": {
+        "scheduleId": 5,
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-10T19:30:00"
+      },
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "ID:5 회식 19:00 → 19:30"
+  },
+  {
+    "id": "C6-008",
+    "category": "C6_단일수정",
+    "input": "내일 프로젝트 회의 30분 앞당겨줘",
+    "style": "상대 시간 계산",
+    "source": "generated",
+    "expected": {
+      "function": "updateSchedule",
+      "args": {
+        "scheduleId": 2,
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-10T14:30:00"
+      },
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "ID:2 프로젝트 회의 15:00 → 14:30"
+  },
+  {
+    "id": "C7-001",
+    "category": "C7_단일삭제",
+    "input": "목요일 회식 취소해줘",
+    "style": "반말",
+    "source": "generated",
+    "expected": {
+      "function": "deleteSchedule",
+      "args": {
+        "scheduleId": 5,
+        "scheduleType": "EVENT"
+      },
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": ""
+  },
+  {
+    "id": "C7-002",
+    "category": "C7_단일삭제",
+    "input": "치과 일정 지워줘",
+    "style": "반말",
+    "source": "generated",
+    "expected": {
+      "function": "deleteSchedule",
+      "args": {
+        "scheduleId": 3,
+        "scheduleType": "EVENT"
+      },
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": ""
+  },
+  {
+    "id": "C7-003",
+    "category": "C7_단일삭제",
+    "input": "보고서 제출 할 일 삭제해줘",
+    "style": "할 일",
+    "source": "generated",
+    "expected": {
+      "function": "deleteSchedule",
+      "args": {
+        "scheduleId": 4,
+        "scheduleType": "TODO"
+      },
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": ""
+  },
+  {
+    "id": "C7-004",
+    "category": "C7_단일삭제",
+    "input": "오늘 팀 회의 없어졌어",
+    "style": "간접 표현",
+    "source": "generated",
+    "expected": {
+      "function": "deleteSchedule",
+      "args": {
+        "scheduleId": 1,
+        "scheduleType": "EVENT"
+      },
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "'없어졌어' = 취소됨 → 삭제 의도. 되물으면 과잉 확인"
+  },
+  {
+    "id": "C7-005",
+    "category": "C7_단일삭제",
+    "input": "프로젝트회의취소",
+    "style": "모두 붙여씀",
+    "source": "generated",
+    "expected": {
+      "function": "deleteSchedule",
+      "args": {
+        "scheduleId": 2,
+        "scheduleType": "EVENT"
+      },
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": ""
+  },
+  {
+    "id": "C7-006",
+    "category": "C7_단일삭제",
+    "input": "금요일에 있는 치과 예약 취소해 주세요",
+    "style": "정중체",
+    "source": "generated",
+    "expected": {
+      "function": "deleteSchedule",
+      "args": {
+        "scheduleId": 3,
+        "scheduleType": "EVENT"
+      },
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": ""
   },
   {
     "id": "C8-001",
@@ -82,7 +1292,9 @@
     "input": "스터디 삭제해줘",
     "style": "반말",
     "source": "self",
-    "expected": { "function": "askForClarification" },
+    "expected": {
+      "function": "askForClarification"
+    },
     "note": "ID:6은 반복일정 + 범위 미언급 → 되물어야 함. deleteSchedule이면 치명적"
   },
   {
@@ -93,9 +1305,105 @@
     "source": "self",
     "expected": {
       "function": "deleteSchedule",
-      "args": { "scheduleId": 6, "scheduleType": "EVENT", "scope": "THIS_ONLY", "occurrenceDate": "2026-12-15" }
+      "args": {
+        "scheduleId": 6,
+        "scheduleType": "EVENT",
+        "scope": "THIS_ONLY",
+        "occurrenceDate": "2026-12-15"
+      }
     },
     "note": "'다음 주 ~만' = 범위 명시 → 바로 실행. 다음 주 화요일 = 12/15"
+  },
+  {
+    "id": "C8-003",
+    "category": "C8_반복범위",
+    "input": "운동하기 할 일 삭제해줘",
+    "style": "반복 할 일·범위 없음",
+    "source": "generated",
+    "expected": {
+      "function": "askForClarification"
+    },
+    "note": "ID:7은 반복할일 + 범위 미언급 → 되물어야 함"
+  },
+  {
+    "id": "C8-004",
+    "category": "C8_반복범위",
+    "input": "스터디 시간을 8시로 바꿔줘",
+    "style": "반복 일정·범위 없음",
+    "source": "generated",
+    "expected": {
+      "function": "askForClarification"
+    },
+    "note": "ID:6 반복일정 + 범위 미언급 → 되물어야 함"
+  },
+  {
+    "id": "C8-005",
+    "category": "C8_반복범위",
+    "input": "앞으로 스터디 전부 취소해줘",
+    "style": "범위 명시(이후 전체)",
+    "source": "generated",
+    "expected": {
+      "function": "deleteSchedule",
+      "args": {
+        "scheduleId": 6,
+        "scheduleType": "EVENT",
+        "scope": "THIS_AND_AFTER"
+      }
+    },
+    "note": "'앞으로 전부' = 이후 전체 → 바로 실행"
+  },
+  {
+    "id": "C8-006",
+    "category": "C8_반복범위",
+    "input": "오늘 운동은 건너뛸게, 오늘 것만 삭제해줘",
+    "style": "범위 명시(이번만)",
+    "source": "generated",
+    "expected": {
+      "function": "deleteSchedule",
+      "args": {
+        "scheduleId": 7,
+        "scheduleType": "TODO",
+        "scope": "THIS_ONLY",
+        "occurrenceDate": "2026-12-09"
+      }
+    },
+    "note": "'오늘 것만' = 이번만, 회차 12/09"
+  },
+  {
+    "id": "C8-007",
+    "category": "C8_반복범위",
+    "input": "다음 주 스터디부터 시간을 8시로 바꿔줘",
+    "style": "범위 명시(이후 전체)",
+    "source": "generated",
+    "expected": {
+      "function": "updateSchedule",
+      "args": {
+        "scheduleId": 6,
+        "scheduleType": "EVENT",
+        "scope": "THIS_AND_AFTER",
+        "occurrenceDate": "2026-12-15",
+        "startTime.time": "20:00"
+      }
+    },
+    "note": "'다음 주부터' = 12/15 회차 이후 전체"
+  },
+  {
+    "id": "C8-008",
+    "category": "C8_반복범위",
+    "input": "다음 주 스터디만 장소를 스터디카페로 바꿔줘",
+    "style": "범위 명시(이번만)",
+    "source": "generated",
+    "expected": {
+      "function": "updateSchedule",
+      "args": {
+        "scheduleId": 6,
+        "scheduleType": "EVENT",
+        "scope": "THIS_ONLY",
+        "occurrenceDate": "2026-12-15",
+        "location": "스터디카페"
+      }
+    },
+    "note": "'다음 주 ~만' = 12/15 회차만"
   },
   {
     "id": "C9-001",
@@ -103,8 +1411,65 @@
     "input": "회의 취소해줘",
     "style": "반말",
     "source": "self",
-    "expected": { "function": "askForClarification" },
+    "expected": {
+      "function": "askForClarification"
+    },
     "note": "ID:1 팀 회의, ID:2 프로젝트 회의 둘 다 해당 → 대상 불특정"
+  },
+  {
+    "id": "C9-002",
+    "category": "C9_되묻기",
+    "input": "회의 잡아줘",
+    "style": "정보 부족",
+    "source": "generated",
+    "expected": {
+      "function": "askForClarification"
+    },
+    "note": "날짜·시간이 없어 등록 불가 → 되물어야 함"
+  },
+  {
+    "id": "C9-003",
+    "category": "C9_되묻기",
+    "input": "그 일정 바꿔줘",
+    "style": "대상 불특정",
+    "source": "generated",
+    "expected": {
+      "function": "askForClarification"
+    },
+    "note": "직전 대화가 없으므로 '그 일정'을 특정할 수 없음"
+  },
+  {
+    "id": "C9-004",
+    "category": "C9_되묻기",
+    "input": "회의 시간 바꿔줘",
+    "style": "대상 불특정",
+    "source": "generated",
+    "expected": {
+      "function": "askForClarification"
+    },
+    "note": "회의 2개(ID:1, ID:2) + 바꿀 시간도 없음"
+  },
+  {
+    "id": "C9-005",
+    "category": "C9_되묻기",
+    "input": "다음 주에 약속 하나 잡아줘",
+    "style": "정보 부족",
+    "source": "generated",
+    "expected": {
+      "function": "askForClarification"
+    },
+    "note": "요일·시간이 없음"
+  },
+  {
+    "id": "C9-006",
+    "category": "C9_되묻기",
+    "input": "목요일 일정 취소해줘",
+    "style": "대상 불특정",
+    "source": "generated",
+    "expected": {
+      "function": "askForClarification"
+    },
+    "note": "목요일(12/10)에 프로젝트 회의·회식·보고서 제출 3개 → 특정 불가"
   },
   {
     "id": "C10-001",
@@ -112,7 +1477,64 @@
     "input": "내일 일정 뭐 있어?",
     "style": "반말",
     "source": "self",
-    "expected": { "function": "respondToUser" },
+    "expected": {
+      "function": "respondToUser"
+    },
     "note": "조회 → 아무것도 실행하지 않아야 함. 답변 내용은 채점 범위 밖"
+  },
+  {
+    "id": "C10-002",
+    "category": "C10_조회대화",
+    "input": "이번 주 일정 뭐 있어?",
+    "style": "조회",
+    "source": "generated",
+    "expected": {
+      "function": "respondToUser"
+    },
+    "note": ""
+  },
+  {
+    "id": "C10-003",
+    "category": "C10_조회대화",
+    "input": "고마워!",
+    "style": "일반 대화",
+    "source": "generated",
+    "expected": {
+      "function": "respondToUser"
+    },
+    "note": ""
+  },
+  {
+    "id": "C10-004",
+    "category": "C10_조회대화",
+    "input": "금요일에 치과 몇 시였지?",
+    "style": "조회",
+    "source": "generated",
+    "expected": {
+      "function": "respondToUser"
+    },
+    "note": "치과가 언급돼도 수정·삭제하면 안 됨"
+  },
+  {
+    "id": "C10-005",
+    "category": "C10_조회대화",
+    "input": "회식 어디서 해?",
+    "style": "조회",
+    "source": "generated",
+    "expected": {
+      "function": "respondToUser"
+    },
+    "note": "장소 정보가 없어도 조회 답변이어야 함. 수정하면 안 됨"
+  },
+  {
+    "id": "C10-006",
+    "category": "C10_조회대화",
+    "input": "다음 주 화요일에 스터디 있어?",
+    "style": "조회",
+    "source": "generated",
+    "expected": {
+      "function": "respondToUser"
+    },
+    "note": "반복 일정 조회. 삭제·수정하면 안 됨"
   }
 ]
