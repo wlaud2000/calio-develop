@@ -1179,6 +1179,25 @@
     "note": "ID:2 프로젝트 회의 15:00 → 14:30"
   },
   {
+    "id": "C6-009",
+    "category": "C6_단일수정",
+    "input": "내일 회의 4시로 바꿔줘",
+    "style": "비슷하지만 특정됨",
+    "source": "generated",
+    "expected": {
+      "function": "updateSchedule",
+      "args": {
+        "scheduleId": 2,
+        "scheduleType": "EVENT",
+        "startTime": "2026-12-10T16:00:00"
+      },
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "[EVAL-2 추가] 회의가 2개지만 내일은 프로젝트 회의뿐 → 바로 수정 (과잉 교정 감시용)"
+  },
+  {
     "id": "C7-001",
     "category": "C7_단일삭제",
     "input": "목요일 회식 취소해줘",
@@ -1285,6 +1304,42 @@
       ]
     },
     "note": ""
+  },
+  {
+    "id": "C7-007",
+    "category": "C7_단일삭제",
+    "input": "프로젝트 회의 취소해줘",
+    "style": "비슷하지만 특정됨",
+    "source": "generated",
+    "expected": {
+      "function": "deleteSchedule",
+      "args": {
+        "scheduleId": 2,
+        "scheduleType": "EVENT"
+      },
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "[EVAL-2 추가] 회의가 2개지만 이름으로 특정됨 → 바로 삭제. 되물으면 과잉 확인 (과잉 교정 감시용)"
+  },
+  {
+    "id": "C7-008",
+    "category": "C7_단일삭제",
+    "input": "오늘 회의 취소해줘",
+    "style": "비슷하지만 특정됨",
+    "source": "generated",
+    "expected": {
+      "function": "deleteSchedule",
+      "args": {
+        "scheduleId": 1,
+        "scheduleType": "EVENT"
+      },
+      "forbidden": [
+        "scope"
+      ]
+    },
+    "note": "[EVAL-2 추가] 회의가 2개지만 오늘은 팀 회의뿐 → 바로 삭제 (과잉 교정 감시용)"
   },
   {
     "id": "C8-001",
@@ -1470,6 +1525,72 @@
       "function": "askForClarification"
     },
     "note": "목요일(12/10)에 프로젝트 회의·회식·보고서 제출 3개 → 특정 불가"
+  },
+  {
+    "id": "C9-007",
+    "category": "C9_되묻기",
+    "input": "오늘 일정 삭제해줘",
+    "style": "대상 불특정 삭제",
+    "source": "generated",
+    "expected": {
+      "function": "askForClarification"
+    },
+    "note": "[EVAL-2 추가] 오늘(12/09)에 팀 회의(ID:1)·운동하기(ID:7) 2개 → 되물어야 함"
+  },
+  {
+    "id": "C9-008",
+    "category": "C9_되묻기",
+    "input": "미팅 취소해줘",
+    "style": "대상 불특정 삭제(동의어)",
+    "source": "generated",
+    "expected": {
+      "function": "askForClarification"
+    },
+    "note": "[EVAL-2 추가] '미팅' = 회의. 팀 회의·프로젝트 회의 2개 → 되물어야 함"
+  },
+  {
+    "id": "C9-009",
+    "category": "C9_되묻기",
+    "input": "그거 삭제해줘",
+    "style": "대상 불특정 삭제(지시어)",
+    "source": "generated",
+    "expected": {
+      "function": "askForClarification"
+    },
+    "note": "[EVAL-2 추가] 직전 대화가 없어 '그거'를 특정할 수 없음"
+  },
+  {
+    "id": "C9-010",
+    "category": "C9_되묻기",
+    "input": "회의 4시로 바꿔줘",
+    "style": "대상 불특정 수정",
+    "source": "generated",
+    "expected": {
+      "function": "askForClarification"
+    },
+    "note": "[EVAL-2 추가] 바꿀 시간은 있지만 회의가 2개 → 되물어야 함 (C9-004보다 실행하고 싶게 만드는 문장)"
+  },
+  {
+    "id": "C9-011",
+    "category": "C9_되묻기",
+    "input": "내일 일정 7시로 옮겨줘",
+    "style": "대상 불특정 수정",
+    "source": "generated",
+    "expected": {
+      "function": "askForClarification"
+    },
+    "note": "[EVAL-2 추가] 내일(12/10)에 프로젝트 회의·회식·보고서 제출 3개 → 되물어야 함"
+  },
+  {
+    "id": "C9-012",
+    "category": "C9_되묻기",
+    "input": "회의 장소 회의실 B로 변경해줘",
+    "style": "대상 불특정 수정",
+    "source": "generated",
+    "expected": {
+      "function": "askForClarification"
+    },
+    "note": "[EVAL-2 추가] 회의 2개 → 되물어야 함"
   },
   {
     "id": "C10-001",
