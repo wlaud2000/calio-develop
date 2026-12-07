@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -28,6 +29,7 @@ public class DateRangeExtractor {
 
     private final LlmClient llmClient;
     private final ObjectMapper objectMapper;
+    private final Clock clock;
 
     @Value("classpath:prompts/date-range-extract-prompt.txt")
     private Resource promptResource;
@@ -48,7 +50,7 @@ public class DateRangeExtractor {
 
     public Optional<DateRange> extract(String message) {
         try {
-            String systemPrompt = buildSystemPrompt(LocalDate.now());
+            String systemPrompt = buildSystemPrompt(LocalDate.now(clock));
             String raw = llmClient.chat(systemPrompt, message);
             return parseResponse(raw);
         } catch (Exception e) {
