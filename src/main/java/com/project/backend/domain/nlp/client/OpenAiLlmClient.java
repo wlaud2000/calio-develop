@@ -128,6 +128,16 @@ public class OpenAiLlmClient implements LlmClient {
                                                   List<Map<String, Object>> messages,
                                                   List<Map<String, Object>> tools)
     {
+        return chatWithFunctions(systemPrompt, messages, tools, null);
+    }
+
+    @Override
+    public FunctionCallResponse chatWithFunctions(String systemPrompt,
+                                                  List<Map<String, Object>> messages,
+                                                  List<Map<String, Object>> tools,
+                                                  String model)
+    {
+        String requestModel = (model == null || model.isBlank()) ? llmConfig.getModel() : model;
         List<Map<String, Object>> messageBody = new ArrayList<>();
         messageBody.add(Map.of("role", "system", "content", systemPrompt));
         messageBody.addAll(messages);
@@ -136,7 +146,7 @@ public class OpenAiLlmClient implements LlmClient {
         // 일반 텍스트 응답은 respondToUser 함수를 통해 반환됨
         // temperature: 0.3 -> 파라미터 추출 정확도 우선
         Map<String, Object> requestBody = Map.of(
-                "model", llmConfig.getModel(),
+                "model", requestModel,
                 "messages", messageBody,
                 "tools", tools,
                 "tool_choice", "required",
@@ -144,8 +154,19 @@ public class OpenAiLlmClient implements LlmClient {
         );
 
         try {
-            log.debug("OpenAI Function Calling 호출 - tools: {}개", tools.size());
+            log.debug("OpenAI Function Calling 호출 - model: {}, tools: {}개", requestModel, tools.size());
             Map<?, ?> response = callApi(requestBody);
+
+            // 사용량 기록: 응답의 usage를 버리지 않고 로그와 응답 객체에 남긴다
+            String respondedModel = response.get("model") instanceof String m ? m : requestModel;
+            int promptTokens = 0;
+            int completionTokens = 0;
+            if (response.get("usage") instanceof Map<?, ?> usage) {
+                if (usage.get("prompt_tokens") instanceof Number n) promptTokens = n.intValue();
+                if (usage.get("completion_tokens") instanceof Number n) completionTokens = n.intValue();
+            }
+            log.info("LLM usage - type: function_call, model: {}, prompt_tokens: {}, completion_tokens: {}",
+                    respondedModel, promptTokens, completionTokens);
 
             @SuppressWarnings("unchecked")
             List<Map<String, Object>> choices = (List<Map<String, Object>>) response.get("choices");
@@ -167,12 +188,14 @@ public class OpenAiLlmClient implements LlmClient {
                 String functionArguments = (String) function.get("arguments");
 
                 log.debug("Function Call 감지 - name: {}, toolCallId: {}", functionName, toolCallId);
-                return new FunctionCallResponse(null, functionName, toolCallId, functionArguments);
+                return new FunctionCallResponse(null, functionName, toolCallId, functionArguments,
+                        respondedModel, promptTokens, completionTokens);
             }
 
             // 일반 텍스트 응답
             String textContent = (String) message.get("content");
-            return new FunctionCallResponse(textContent, null, null, null);
+            return new FunctionCallResponse(textContent, null, null, null,
+                    respondedModel, promptTokens, completionTokens);
 
         } catch (WebClientResponseException e) {
             log.error("OpenAI Function Calling 실패 - status: {}, body: {}", e.getStatusCode(), e.getResponseBodyAsString());

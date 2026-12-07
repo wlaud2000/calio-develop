@@ -11,13 +11,25 @@ package com.project.backend.domain.nlp.client;
  * @param functionName      호출된 함수명 (일반 텍스트 응답이면 null)
  * @param toolCallId        OpenAI 부여 ID → 2차 호출 시 tool_call_id로 필수
  * @param functionArguments LLM이 추출한 파라미터 JSON string
+ * @param model             실제로 응답한 모델 (예: gpt-4o-mini-2024-07-18)
+ * @param promptTokens      입력 토큰 수 (OpenAI usage.prompt_tokens)
+ * @param completionTokens  출력 토큰 수 (OpenAI usage.completion_tokens)
  */
 public record FunctionCallResponse(
         String textContent,
         String functionName,
         String toolCallId,
-        String functionArguments
+        String functionArguments,
+        String model,
+        int promptTokens,
+        int completionTokens
 ) {
+    /** 사용량 정보 없이 만드는 기존 형태 (테스트 등에서 사용) */
+    public FunctionCallResponse(String textContent, String functionName,
+                                String toolCallId, String functionArguments) {
+        this(textContent, functionName, toolCallId, functionArguments, null, 0, 0);
+    }
+
     /** CRUD 함수 호출 여부 (askForClarification, respondToUser 제외) */
     public boolean isFunctionCall() {
         return functionName != null

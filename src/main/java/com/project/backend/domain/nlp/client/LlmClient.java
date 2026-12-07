@@ -12,4 +12,13 @@ public interface LlmClient {
     FunctionCallResponse chatWithFunctions(String systemPrompt,
                                            List<Map<String, Object>> messages,
                                            List<Map<String, Object>> tools);
+
+    /**
+     * 모델을 지정해서 호출한다. model이 null이면 설정된 기본 모델을 쓴다.
+     * 수정·삭제처럼 틀리면 피해가 큰 요청만 상위 모델로 보내기 위해 사용한다 (LlmModelRouter).
+     */
+    FunctionCallResponse chatWithFunctions(String systemPrompt,
+                                           List<Map<String, Object>> messages,
+                                           List<Map<String, Object>> tools,
+                                           String model);
 }

@@ -12,6 +12,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
 /**
@@ -22,6 +23,7 @@ import java.util.stream.Collectors;
  *  - 함수 정의 생성 (FunctionDefinitionBuilder.build)
  *  - 사용자 메시지 상대 날짜 치환 (ChatPromptTemplate.replaceRelativeDates)
  *  - 1차 Function Calling 호출 (LlmClient.chatWithFunctions)
+ *  - 모델 선택 (LlmModelRouter: 수정·삭제 요청이면 상위 모델)
  *
  * 다른 부분 (평가 범위 밖):
  *  - 일정 컨텍스트는 DB·벡터 검색 대신 고정 목록(EvalContextFixture)을 쓴다
@@ -35,23 +37,36 @@ public class EvalRunner {
     private final FunctionDefinitionBuilder functionDefinitionBuilder;
     private final EvalJudge judge;
     private final int runsPerCase;
+    private final UnaryOperator<String> modelSelector;
 
+    /**
+     * @param modelSelector 사용자 원문 → 사용할 모델 (null이면 기본 모델). 운영의 LlmModelRouter::route와 같게 넘긴다
+     */
     public EvalRunner(LlmClient llmClient,
                       ChatPromptTemplate promptTemplate,
                       FunctionDefinitionBuilder functionDefinitionBuilder,
                       EvalJudge judge,
-                      int runsPerCase) {
+                      int runsPerCase,
+                      UnaryOperator<String> modelSelector) {
         this.llmClient = llmClient;
         this.promptTemplate = promptTemplate;
         this.functionDefinitionBuilder = functionDefinitionBuilder;
         this.judge = judge;
         this.runsPerCase = runsPerCase;
+        this.modelSelector = modelSelector;
     }
 
-    public record RunResult(String functionName, String arguments, long latencyMs, Judgment judgment) {
+    /**
+     * @param model 실제로 응답한 모델 (호출 실패 시 null)
+     */
+    public record RunResult(String functionName, String arguments, long latencyMs, Judgment judgment,
+                            String model, int promptTokens, int completionTokens) {
     }
 
-    public record CaseResult(EvalCase evalCase, String llmMessage, List<RunResult> runs) {
+    /**
+     * @param routedModel 라우터가 고른 모델 (null이면 기본 모델)
+     */
+    public record CaseResult(EvalCase evalCase, String llmMessage, String routedModel, List<RunResult> runs) {
 
         public long passCount() {
             return runs.stream().filter(r -> r.judgment().pass()).count();
@@ -107,6 +122,8 @@ public class EvalRunner {
         String systemPrompt = promptTemplate.getSystemPrompt(EvalContextFixture.SCHEDULE_CONTEXT, null, null);
         List<Map<String, Object>> tools = functionDefinitionBuilder.build();
         String llmMessage = promptTemplate.replaceRelativeDates(evalCase.input());
+        // 운영(ChatServiceImpl)과 같이 치환 전 사용자 원문으로 모델을 고른다
+        String routedModel = modelSelector.apply(evalCase.input());
 
         List<RunResult> runs = new ArrayList<>();
         for (int i = 0; i < runsPerCase; i++) {
@@ -115,16 +132,18 @@ public class EvalRunner {
 
             long start = System.nanoTime();
             try {
-                FunctionCallResponse response = llmClient.chatWithFunctions(systemPrompt, messages, tools);
+                FunctionCallResponse response = llmClient.chatWithFunctions(systemPrompt, messages, tools, routedModel);
                 long latencyMs = (System.nanoTime() - start) / 1_000_000;
                 Judgment judgment = judge.judge(evalCase.expected(), response.functionName(), response.functionArguments());
-                runs.add(new RunResult(response.functionName(), response.functionArguments(), latencyMs, judgment));
+                runs.add(new RunResult(response.functionName(), response.functionArguments(), latencyMs, judgment,
+                        response.model(), response.promptTokens(), response.completionTokens()));
             } catch (Exception e) {
                 long latencyMs = (System.nanoTime() - start) / 1_000_000;
                 runs.add(new RunResult(null, null, latencyMs,
-                        new Judgment(false, ErrorType.CALL_ERROR, e.getClass().getSimpleName() + ": " + e.getMessage())));
+                        new Judgment(false, ErrorType.CALL_ERROR, e.getClass().getSimpleName() + ": " + e.getMessage()),
+                        null, 0, 0));
             }
         }
-        return new CaseResult(evalCase, llmMessage, runs);
+        return new CaseResult(evalCase, llmMessage, routedModel, runs);
     }
 }

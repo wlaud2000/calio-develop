@@ -21,6 +21,8 @@ public class LlmConfig {
     private String provider;
     private String apiKey;
     private String model;
+    /** 수정·삭제 요청에 쓸 상위 모델. 비어 있으면 라우팅하지 않고 기본 모델을 쓴다 */
+    private String mutationModel;
     private final Duration timeout = Duration.ofSeconds(30);
 
     @Bean
