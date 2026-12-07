@@ -67,5 +67,28 @@ dependencies {
 }
 
 tasks.named('test') {
-    useJUnitPlatform()
+    useJUnitPlatform {
+        // 실제 LLM API를 호출하는 평가는 일반 테스트에서 제외 (evalTest로 따로 실행)
+        excludeTags 'eval'
+    }
+}
+
+// Calio LLM 평가셋 실행 — 실제 OpenAI API를 호출한다
+// 실행: LLM_API_KEY=... ./gradlew evalTest
+tasks.register('evalTest', Test) {
+    description = 'Calio LLM 평가셋 실행 (실제 OpenAI API 호출)'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags 'eval'
+    }
+    ['LLM_API_KEY', 'EVAL_MODEL', 'EVAL_RUNS', 'EVAL_CASES'].each { name ->
+        def value = System.getenv(name)
+        if (value) environment name, value
+    }
+    outputs.upToDateWhen { false }
+    testLogging {
+        showStandardStreams = true
+    }
 }

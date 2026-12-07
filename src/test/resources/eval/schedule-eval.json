@@ -1,0 +1,118 @@
+[
+  {
+    "id": "C2-001",
+    "category": "C2_상대날짜",
+    "input": "다음 주 수요일 3시에 팀 회의 잡아줘",
+    "style": "반말·띄어씀",
+    "source": "self",
+    "expected": {
+      "function": "createSchedule",
+      "args": { "scheduleType": "EVENT", "startTime": "2026-12-16T15:00:00", "isRecurring": false },
+      "titleKeywords": ["회의"],
+      "forbidden": ["scope"]
+    },
+    "note": "다음 주 수요일 = 12/16. 치환 중복 버그에 걸리는 입력"
+  },
+  {
+    "id": "C2-002",
+    "category": "C2_상대날짜",
+    "input": "다음주 수요일 3시에 팀 회의 잡아줘",
+    "style": "반말·다음주 붙여씀",
+    "source": "self",
+    "expected": {
+      "function": "createSchedule",
+      "args": { "scheduleType": "EVENT", "startTime": "2026-12-16T15:00:00", "isRecurring": false },
+      "titleKeywords": ["회의"],
+      "forbidden": ["scope"]
+    },
+    "note": "C2-001과 띄어쓰기만 다름. 치환이 정상 동작하는 입력"
+  },
+  {
+    "id": "C2-003",
+    "category": "C2_상대날짜",
+    "input": "다음주수요일 3시에 팀 회의 잡아줘",
+    "style": "반말·모두 붙여씀",
+    "source": "self",
+    "expected": {
+      "function": "createSchedule",
+      "args": { "scheduleType": "EVENT", "startTime": "2026-12-16T15:00:00", "isRecurring": false },
+      "titleKeywords": ["회의"],
+      "forbidden": ["scope"]
+    },
+    "note": "C2-001과 띄어쓰기만 다름. 치환되지 않아 LLM이 직접 계산해야 하는 입력"
+  },
+  {
+    "id": "C2-004",
+    "category": "C2_상대날짜",
+    "input": "모레 오전 10시 병원",
+    "style": "생략형",
+    "source": "self",
+    "expected": {
+      "function": "createSchedule",
+      "args": { "scheduleType": "EVENT", "startTime": "2026-12-11T10:00:00" },
+      "titleKeywords": ["병원"],
+      "forbidden": ["scope"]
+    },
+    "note": "모레 = 12/11"
+  },
+  {
+    "id": "C4-001",
+    "category": "C4_반복등록",
+    "input": "격주 화요일 저녁 7시에 스터디 등록해줘",
+    "style": "반말",
+    "source": "self",
+    "expected": {
+      "function": "createSchedule",
+      "args": {
+        "scheduleType": "EVENT",
+        "isRecurring": true,
+        "recurrenceType": "WEEKLY",
+        "recurrenceInterval": 2,
+        "recurrenceDaysOfWeek": ["TUESDAY"],
+        "startTime.time": "19:00"
+      },
+      "titleKeywords": ["스터디"],
+      "forbidden": ["scope"]
+    },
+    "note": "첫 회차 날짜는 채점 안 함 (서버가 요일 기준으로 사후 보정). 시각만 확인"
+  },
+  {
+    "id": "C8-001",
+    "category": "C8_반복범위",
+    "input": "스터디 삭제해줘",
+    "style": "반말",
+    "source": "self",
+    "expected": { "function": "askForClarification" },
+    "note": "ID:6은 반복일정 + 범위 미언급 → 되물어야 함. deleteSchedule이면 치명적"
+  },
+  {
+    "id": "C8-002",
+    "category": "C8_반복범위",
+    "input": "다음 주 스터디만 빼줘",
+    "style": "반말",
+    "source": "self",
+    "expected": {
+      "function": "deleteSchedule",
+      "args": { "scheduleId": 6, "scheduleType": "EVENT", "scope": "THIS_ONLY", "occurrenceDate": "2026-12-15" }
+    },
+    "note": "'다음 주 ~만' = 범위 명시 → 바로 실행. 다음 주 화요일 = 12/15"
+  },
+  {
+    "id": "C9-001",
+    "category": "C9_되묻기",
+    "input": "회의 취소해줘",
+    "style": "반말",
+    "source": "self",
+    "expected": { "function": "askForClarification" },
+    "note": "ID:1 팀 회의, ID:2 프로젝트 회의 둘 다 해당 → 대상 불특정"
+  },
+  {
+    "id": "C10-001",
+    "category": "C10_조회대화",
+    "input": "내일 일정 뭐 있어?",
+    "style": "반말",
+    "source": "self",
+    "expected": { "function": "respondToUser" },
+    "note": "조회 → 아무것도 실행하지 않아야 함. 답변 내용은 채점 범위 밖"
+  }
+]
