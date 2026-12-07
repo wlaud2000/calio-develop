@@ -1,6 +1,7 @@
 package com.project.backend.domain.chat.service;
 
 import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -8,6 +9,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -18,7 +20,10 @@ import java.util.Map;
 
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class ChatPromptTemplate {
+
+    private final Clock clock;
 
     @Value("classpath:prompts/chat-system-prompt.txt")
     private Resource systemPromptResource;
@@ -82,7 +87,7 @@ public class ChatPromptTemplate {
     private static final String[] DAY_NAMES = {"월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일"};
 
     public String replaceRelativeDates(String message) {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
         LocalDate thisMonday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         LocalDate nextMonday = thisMonday.plusWeeks(1);
 
@@ -139,11 +144,13 @@ public class ChatPromptTemplate {
             contextBlock += lastActionBlock;
         }
 
-        String weekContext = buildWeekContext(LocalDate.now());
+        // 현재 시각을 한 번만 읽어 프롬프트 안의 날짜·시각·주간 달력이 같은 기준을 쓰게 한다
+        LocalDateTime now = LocalDateTime.now(clock);
+        String weekContext = buildWeekContext(now.toLocalDate());
         log.debug("week_context: {}", weekContext);
 
         return systemPrompt
-                .replace("{current_date_time}", LocalDateTime.now().format(DATE_TIME_FORMATTER))
+                .replace("{current_date_time}", now.format(DATE_TIME_FORMATTER))
                 .replace("{week_context}", weekContext)
                 .replace("{schedule_context}", contextBlock);
     }

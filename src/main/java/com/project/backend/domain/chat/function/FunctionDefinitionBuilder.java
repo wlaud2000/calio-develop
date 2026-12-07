@@ -1,7 +1,9 @@
 package com.project.backend.domain.chat.function;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
@@ -10,12 +12,15 @@ import java.util.List;
 import java.util.Map;
 
 @Component
+@RequiredArgsConstructor
 public class FunctionDefinitionBuilder{
+
+    private final Clock clock;
 
     private static final String[] DAY_LABELS = {"월", "화", "수", "목", "금", "토", "일"};
 
     public List<Map<String, Object>> build() {
-        return build(LocalDate.now());
+        return build(LocalDate.now(clock));
     }
 
     public List<Map<String, Object>> build(LocalDate today) {

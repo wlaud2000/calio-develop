@@ -26,6 +26,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -44,6 +45,7 @@ public class FunctionCallHandler {
     private final EventRepository eventRepository;
     private final TodoRepository todoRepository;
     private final ObjectMapper objectMapper;
+    private final Clock clock;
 
     // ─────────────────────────────────────────────────────
     // 진입점
@@ -89,7 +91,7 @@ public class FunctionCallHandler {
             List<String> daysOfWeekList = (List<String>) args.get("recurrenceDaysOfWeek");
             if (daysOfWeekList != null && !daysOfWeekList.isEmpty()) {
                 DayOfWeek targetDay = DayOfWeek.valueOf(daysOfWeekList.get(0));
-                LocalDate correctedDate = LocalDate.now().with(TemporalAdjusters.nextOrSame(targetDay));
+                LocalDate correctedDate = LocalDate.now(clock).with(TemporalAdjusters.nextOrSame(targetDay));
                 if (!correctedDate.equals(startTime.toLocalDate())) {
                     log.debug("반복 EVENT startTime 날짜 보정: {} → {} ({})", startTime.toLocalDate(), correctedDate, targetDay);
                     if (endTime != null) endTime = correctedDate.atTime(endTime.toLocalTime());
@@ -128,16 +130,16 @@ public class FunctionCallHandler {
             List<String> daysOfWeekList = (List<String>) args.get("recurrenceDaysOfWeek");
             if (daysOfWeekList != null && !daysOfWeekList.isEmpty()) {
                 DayOfWeek targetDay = DayOfWeek.valueOf(daysOfWeekList.get(0));
-                LocalDate correctedDate = LocalDate.now().with(TemporalAdjusters.nextOrSame(targetDay));
+                LocalDate correctedDate = LocalDate.now(clock).with(TemporalAdjusters.nextOrSame(targetDay));
                 if (startDate == null || !startDate.getDayOfWeek().equals(targetDay)) {
                     log.debug("반복 TODO startDate 보정: {} → {} ({})", startDate, correctedDate, targetDay);
                     startDate = correctedDate;
                 }
             } else if (startDate == null) {
-                startDate = LocalDate.now();
+                startDate = LocalDate.now(clock);
             }
         } else if (startDate == null) {
-            startDate = LocalDate.now();
+            startDate = LocalDate.now(clock);
         }
 
         LocalTime dueTime = args.get("dueTime") != null
