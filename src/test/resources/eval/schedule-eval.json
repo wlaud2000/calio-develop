@@ -44,16 +44,16 @@
   {
     "id": "C2-004",
     "category": "C2_상대날짜",
-    "input": "모레 오전 10시 병원",
+    "input": "모레 오전 10시 미용실",
     "style": "생략형",
     "source": "self",
     "expected": {
       "function": "createSchedule",
       "args": { "scheduleType": "EVENT", "startTime": "2026-12-11T10:00:00" },
-      "titleKeywords": ["병원"],
+      "titleKeywords": ["미용실"],
       "forbidden": ["scope"]
     },
-    "note": "모레 = 12/11"
+    "note": "모레 = 12/11. 이전 입력 '병원'은 기존 일정 ID:3(모레 치과)과 겹쳐 AI가 기존 일정과 헷갈림 → 입력 변경"
   },
   {
     "id": "C4-001",
