@@ -30,6 +30,10 @@ import java.util.stream.Collectors;
  *  - GUARDED        : AI는 규칙을 어겼지만 서버 방어 로직이 막아서 사용자 피해는 없음
  *                     (반복 일정을 scope 없이 수정·삭제 → FunctionCallHandler가 되묻기로 전환)
  *  - OVER_CLARIFY   : 바로 실행해도 되는데 되물음
+ *
+ * 서버 후보 확인 (EVAL-2 C안):
+ *  update/deleteSchedule의 candidates가 2개 이상이면 FunctionCallHandler가 실행하지 않고 되묻는다.
+ *  사용자가 겪는 결과는 askForClarification과 같으므로 그렇게 채점하고, serverClarified로 따로 표시한다.
  */
 public class EvalJudge {
 
@@ -73,7 +77,14 @@ public class EvalJudge {
         }
     }
 
-    public record Judgment(boolean pass, ErrorType errorType, String reason) {
+    /**
+     * @param serverClarified AI가 직접 되물은 게 아니라, 후보 2개 이상을 나열해서 서버가 되묻게 된 경우
+     */
+    public record Judgment(boolean pass, ErrorType errorType, String reason, boolean serverClarified) {
+        public Judgment(boolean pass, ErrorType errorType, String reason) {
+            this(pass, errorType, reason, false);
+        }
+
         static Judgment ok() {
             return new Judgment(true, ErrorType.NONE, "");
         }
@@ -87,6 +98,16 @@ public class EvalJudge {
         Map<String, Object> actualArgs = parseArgs(actualArgsJson);
 
         String expectedFunction = expected.function();
+
+        // 후보 2개 이상 → 서버가 실행하지 않고 되묻는다 (FunctionCallHandler.clarifyIfAmbiguous와 같은 조건)
+        int candidateCount = countCandidates(actualFunction, actualArgs);
+        if (candidateCount >= 2) {
+            if (CLARIFY.equals(expectedFunction)) {
+                return new Judgment(true, ErrorType.NONE, "서버 후보 확인 (" + candidateCount + "개)", true);
+            }
+            return new Judgment(false, ErrorType.OVER_CLARIFY,
+                    "후보 " + candidateCount + "개 나열 → 서버가 되물음 (기대 " + expectedFunction + ")", true);
+        }
         if (!expectedFunction.equals(actualFunction)) {
             ErrorType type = isServerGuarded(actualFunction, actualArgs)
                     ? ErrorType.GUARDED
@@ -128,6 +149,22 @@ public class EvalJudge {
             type = ACTIONS.contains(actualFunction) ? ErrorType.CRITICAL : ErrorType.WRONG_FUNCTION;
         }
         return new Judgment(false, type, String.join(", ", problems));
+    }
+
+    /** candidates에서 서로 다른 (scheduleType, scheduleId) 개수 */
+    private int countCandidates(String actualFunction, Map<String, Object> actualArgs) {
+        if (!SCOPED_ACTIONS.contains(actualFunction)) return 0;
+        if (!(actualArgs.get("candidates") instanceof Collection<?> list)) return 0;
+        Set<String> distinct = new java.util.HashSet<>();
+        for (Object item : list) {
+            if (item instanceof Map<?, ?> candidate
+                    && candidate.get("scheduleId") != null
+                    && candidate.get("scheduleType") != null) {
+                distinct.add(candidate.get("scheduleType") + ":"
+                        + new BigDecimal(candidate.get("scheduleId").toString()).longValue());
+            }
+        }
+        return distinct.size();
     }
 
     /**

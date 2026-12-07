@@ -40,6 +40,7 @@ public class ChatServiceImpl implements ChatService {
     private final VectorContextBuilder vectorContextBuilder;
     private final FunctionDefinitionBuilder functionDefinitionBuilder;
     private final FunctionCallHandler functionCallHandler;
+    private final LlmModelRouter llmModelRouter;
     private final ObjectMapper objectMapper;
 
     @Override
@@ -72,7 +73,9 @@ public class ChatServiceImpl implements ChatService {
             messages.add(Map.of("role", "user", "content", llmMessage));
 
             // 4. 1차 LLM 호출 (Function Calling)
-            FunctionCallResponse llmRes = llmClient.chatWithFunctions(systemPrompt, messages, tools);
+            // 수정·삭제 요청이면 상위 모델, 아니면 기본 모델
+            String model = llmModelRouter.route(message);
+            FunctionCallResponse llmRes = llmClient.chatWithFunctions(systemPrompt, messages, tools, model);
 
             // 5. 응답 분기
             String reply;

@@ -94,6 +94,35 @@ class EvalJudgeTest {
     }
 
     @Test
+    @DisplayName("후보를 2개 이상 나열하면 서버가 되물으므로, 되묻기가 정답이면 정답 처리하고 따로 표시한다")
+    void multipleCandidatesAreServerClarified() {
+        EvalCase.Expected expected = new EvalCase.Expected("askForClarification", null, null, null);
+
+        Judgment j = judge.judge(expected, "deleteSchedule",
+                "{\"scheduleId\":1,\"scheduleType\":\"EVENT\",\"candidates\":["
+                        + "{\"scheduleId\":1,\"scheduleType\":\"EVENT\"},{\"scheduleId\":2,\"scheduleType\":\"EVENT\"}]}");
+
+        assertThat(j.pass()).isTrue();
+        assertThat(j.serverClarified()).isTrue();
+    }
+
+    @Test
+    @DisplayName("대상이 명확한데 후보를 2개 이상 나열하면 과잉 확인, 1개면 정상 채점")
+    void candidatesOnClearTarget() {
+        EvalCase.Expected expected = new EvalCase.Expected("deleteSchedule",
+                Map.of("scheduleId", 2, "scheduleType", "EVENT"), null, null);
+
+        Judgment over = judge.judge(expected, "deleteSchedule",
+                "{\"scheduleId\":2,\"scheduleType\":\"EVENT\",\"candidates\":["
+                        + "{\"scheduleId\":1,\"scheduleType\":\"EVENT\"},{\"scheduleId\":2,\"scheduleType\":\"EVENT\"}]}");
+        Judgment single = judge.judge(expected, "deleteSchedule",
+                "{\"scheduleId\":2,\"scheduleType\":\"EVENT\",\"candidates\":[{\"scheduleId\":2,\"scheduleType\":\"EVENT\"}]}");
+
+        assertThat(over.errorType()).isEqualTo(ErrorType.OVER_CLARIFY);
+        assertThat(single.pass()).isTrue();
+    }
+
+    @Test
     @DisplayName("반복 일정은 '.time'으로 시각만 비교하고, 요일 목록은 순서를 무시한다")
     void timeOnlyAndListComparison() {
         EvalCase.Expected expected = new EvalCase.Expected("createSchedule",
