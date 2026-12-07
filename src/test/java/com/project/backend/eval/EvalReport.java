@@ -131,16 +131,26 @@ public final class EvalReport {
         if (unstable.isEmpty()) return;
 
         sb.append("## 흔들린 케이스 (회차마다 결과가 다름)\n\n");
-        sb.append("| ID | 입력 | 회차별 결과 |\n|---|---|---|\n");
+        sb.append("| ID | 입력 | 회차별 결과 | 틀린 회차 상세 |\n|---|---|---|---|\n");
         for (CaseResult r : unstable) {
             StringBuilder runs = new StringBuilder();
-            for (RunResult run : r.runs()) {
+            StringBuilder failures = new StringBuilder();
+            for (int i = 0; i < r.runs().size(); i++) {
+                RunResult run = r.runs().get(i);
                 if (!runs.isEmpty()) runs.append(" / ");
                 runs.append(run.judgment().pass() ? "✅ " : "❌ ").append(run.functionName());
+
+                // 과반이 정답이면 오답 목록에 안 나오므로, 틀린 회차의 사유와 인자를 여기서 보여준다
+                if (!run.judgment().pass()) {
+                    if (!failures.isEmpty()) failures.append(" / ");
+                    failures.append(i + 1).append("회차: ").append(run.judgment().reason())
+                            .append(" → ").append(run.arguments() == null ? "-" : run.arguments());
+                }
             }
             sb.append("| ").append(r.evalCase().id())
                     .append(" | ").append(cell(r.evalCase().input()))
                     .append(" | ").append(cell(runs.toString()))
+                    .append(" | ").append(cell(failures.toString(), 400))
                     .append(" |\n");
         }
         sb.append("\n");
@@ -158,8 +168,12 @@ public final class EvalReport {
 
     /** 마크다운 표 안에서 깨지지 않게 정리 */
     private static String cell(String value) {
+        return cell(value, 160);
+    }
+
+    private static String cell(String value, int maxLength) {
         if (value == null) return "";
         String oneLine = value.replace("|", "\\|").replace("\n", " ");
-        return oneLine.length() > 160 ? oneLine.substring(0, 157) + "..." : oneLine;
+        return oneLine.length() > maxLength ? oneLine.substring(0, maxLength - 3) + "..." : oneLine;
     }
 }
