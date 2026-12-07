@@ -89,11 +89,12 @@ public class FunctionDefinitionBuilder{
         props.put("priority",       enumProp("우선순위 (TODO 전용)", "HIGH", "MEDIUM", "LOW"));
         props.put("memo",           strProp("메모 내용 (EVENT·TODO 공통). 추가·수정·삭제(빈 문자열 \"\") 모두 이 필드로 처리한다."));
         props.put("scope",          enumProp("사용자가 '이번만', '이후 전체' 등 범위를 직접 언급한 경우에만 포함. 명시하지 않았으면 절대 포함하지 말 것", "THIS_ONLY", "THIS_AND_AFTER"));
+        props.put("candidates",     candidatesProp("수정"));
 
         return wrapFunction("updateSchedule",
-                "기존 일정 또는 할 일을 수정한다. 사용자 조건(제목·날짜·시간)에 맞는 대상이 정확히 1개일 때만 호출한다. 2개 이상이면 호출하지 말고 askForClarification으로 후보를 물어본다. 제목·시간·장소·메모 추가·메모 수정·메모 삭제 모두 이 함수로 처리한다. 반복 일정인데 사용자가 범위를 언급하지 않았으면 반드시 먼저 askForClarification으로 범위를 확인해야 한다. scope는 사용자가 직접 명시한 경우에만 포함한다.",
+                "기존 일정 또는 할 일을 수정한다. candidates에는 사용자 조건(제목·날짜·시간)에 맞는 일정을 컨텍스트에서 빠짐없이 모두 담는다. 후보가 2개 이상이면 서버가 사용자에게 어떤 일정인지 확인한다. 제목·시간·장소·메모 추가·메모 수정·메모 삭제 모두 이 함수로 처리한다. 반복 일정인데 사용자가 범위를 언급하지 않았으면 반드시 먼저 askForClarification으로 범위를 확인해야 한다. scope는 사용자가 직접 명시한 경우에만 포함한다.",
                 props,
-                List.of("scheduleId", "scheduleType"));
+                List.of("scheduleId", "scheduleType", "candidates"));
     }
 
     // deleteSchedule
@@ -103,11 +104,12 @@ public class FunctionDefinitionBuilder{
         props.put("scheduleType",   enumProp("일정 유형", "EVENT", "TODO"));
         props.put("occurrenceDate", strProp("반복 일정 해당 회차 날짜 yyyy-MM-dd (반복일정만)"));
         props.put("scope",          enumProp("사용자가 '이번만', '이후 전체' 등 범위를 직접 언급한 경우에만 포함. 명시하지 않았으면 절대 포함하지 말 것", "THIS_ONLY", "THIS_AND_AFTER"));
+        props.put("candidates",     candidatesProp("삭제"));
 
         return wrapFunction("deleteSchedule",
-                "일정 또는 할 일을 삭제한다. 사용자 조건(제목·날짜·시간)에 맞는 대상이 정확히 1개일 때만 호출한다. 2개 이상이면 호출하지 말고 askForClarification으로 후보를 물어본다. 반복 일정인데 사용자가 범위를 언급하지 않았으면 반드시 먼저 askForClarification으로 범위를 확인해야 한다. scope는 사용자가 직접 명시한 경우에만 포함한다.",
+                "일정 또는 할 일을 삭제한다. candidates에는 사용자 조건(제목·날짜·시간)에 맞는 일정을 컨텍스트에서 빠짐없이 모두 담는다. 후보가 2개 이상이면 서버가 사용자에게 어떤 일정인지 확인한다. 반복 일정인데 사용자가 범위를 언급하지 않았으면 반드시 먼저 askForClarification으로 범위를 확인해야 한다. scope는 사용자가 직접 명시한 경우에만 포함한다.",
                 props,
-                List.of("scheduleId", "scheduleType"));
+                List.of("scheduleId", "scheduleType", "candidates"));
     }
 
     // askForClarification
@@ -134,6 +136,24 @@ public class FunctionDefinitionBuilder{
     }
 
     // OpenAI tools 포맷 래핑
+    /** 대상 후보 목록. 후보가 2개 이상이면 서버(FunctionCallHandler)가 실행하지 않고 되묻는다. */
+    private Map<String, Object> candidatesProp(String actionLabel) {
+        return Map.of(
+                "type", "array",
+                "description", "사용자 조건(제목·날짜·시간)에 맞는 " + actionLabel + " 대상 후보 전체. "
+                        + "컨텍스트에서 조건을 만족하는 항목을 하나도 빠뜨리지 말고 모두 담는다. "
+                        + "후보가 하나면 scheduleId와 같은 항목 하나만 담는다.",
+                "items", Map.of(
+                        "type", "object",
+                        "properties", Map.of(
+                                "scheduleId", Map.of("type", "integer", "description", "컨텍스트 [ID:N] 값"),
+                                "scheduleType", Map.of("type", "string", "enum", List.of("EVENT", "TODO"))
+                        ),
+                        "required", List.of("scheduleId", "scheduleType")
+                )
+        );
+    }
+
     private Map<String, Object> wrapFunction(
             String name, String description,
             Map<String, Object> properties, List<String> required) {

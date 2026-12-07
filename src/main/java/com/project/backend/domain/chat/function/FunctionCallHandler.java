@@ -31,9 +31,14 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 @Slf4j
 @Component
@@ -169,6 +174,9 @@ public class FunctionCallHandler {
     // UPDATE
     // ─────────────────────────────────────────────────────
     private ScheduleActionResult handleUpdate(Map<String, Object> args, Long memberId) {
+        ScheduleActionResult ambiguous = clarifyIfAmbiguous(args, memberId, "수정");
+        if (ambiguous != null) return ambiguous;
+
         Long scheduleId     = getLong(args, "scheduleId");
         String scheduleType = (String) args.get("scheduleType");
         String scope        = (String) args.get("scope");
@@ -280,6 +288,9 @@ public class FunctionCallHandler {
     // DELETE
     // ─────────────────────────────────────────────────────
     private ScheduleActionResult handleDelete(Map<String, Object> args, Long memberId) {
+        ScheduleActionResult ambiguous = clarifyIfAmbiguous(args, memberId, "삭제");
+        if (ambiguous != null) return ambiguous;
+
         Long scheduleId     = getLong(args, "scheduleId");
         String scheduleType = (String) args.get("scheduleType");
         String scope        = (String) args.get("scope");
@@ -457,6 +468,72 @@ public class FunctionCallHandler {
         return value.contains("T")
                 ? LocalDateTime.parse(value).toLocalDate()
                 : LocalDate.parse(value);
+    }
+
+    // ─────────────────────────────────────────────────────
+    // 대상 불특정 방어
+    // ─────────────────────────────────────────────────────
+    private static final DateTimeFormatter CANDIDATE_DATE_TIME =
+            DateTimeFormatter.ofPattern("M월 d일 HH:mm", Locale.KOREAN);
+    private static final DateTimeFormatter CANDIDATE_DATE =
+            DateTimeFormatter.ofPattern("M월 d일", Locale.KOREAN);
+
+    /**
+     * LLM이 사용자 조건에 맞는 후보를 2개 이상 나열했으면 실행하지 않고 되묻는다.
+     *
+     * 배경: LLM에게 "후보가 여러 개면 되묻기"를 프롬프트로 지시해도 따르지 않고
+     * 목록의 첫 항목을 골라 실행했다 (EVAL-2 측정, 대상 불특정 8건 중 6건).
+     * 그래서 LLM은 판단 대신 후보 나열(candidates)만 하고, 실행 여부는 서버가 결정한다.
+     *
+     * 다른 회원의 일정은 후보에서 제외한다. 확인된 후보가 2개 미만이면 null을 반환해 정상 처리한다.
+     */
+    private ScheduleActionResult clarifyIfAmbiguous(Map<String, Object> args, Long memberId, String actionLabel) {
+        Object raw = args.get("candidates");
+        if (!(raw instanceof List<?> rawList) || rawList.size() < 2) return null;
+
+        Set<String> seen = new LinkedHashSet<>();
+        List<String> labels = new ArrayList<>();
+        for (Object item : rawList) {
+            if (!(item instanceof Map<?, ?> candidate)) continue;
+            Object idValue = candidate.get("scheduleId");
+            Object typeValue = candidate.get("scheduleType");
+            if (!(idValue instanceof Number number) || typeValue == null) continue;
+
+            Long id = number.longValue();
+            String type = typeValue.toString();
+            if (!seen.add(type + ":" + id)) continue;
+
+            String label = describeCandidate(id, type, memberId);
+            if (label != null) labels.add(label);
+        }
+
+        if (labels.size() < 2) return null;
+
+        StringBuilder question = new StringBuilder("어떤 일정을 " + actionLabel + "할까요?");
+        for (int i = 0; i < labels.size(); i++) {
+            question.append("\n").append(i + 1).append(") ").append(labels.get(i));
+        }
+        log.debug("대상 불특정 → 되묻기 (후보 {}개)", labels.size());
+
+        // scheduleId를 비워 두어 반복 일정 범위 확인용 pendingContext가 저장되지 않게 한다
+        return new ScheduleActionResult(ActionType.CLARIFYING, null, null, null, question.toString());
+    }
+
+    private String describeCandidate(Long id, String type, Long memberId) {
+        if ("EVENT".equals(type)) {
+            return eventRepository.findByIdAndMemberId(id, memberId)
+                    .map(e -> Boolean.TRUE.equals(e.getIsAllDay())
+                            ? e.getTitle() + " (" + e.getStartTime().format(CANDIDATE_DATE) + " 종일)"
+                            : e.getTitle() + " (" + e.getStartTime().format(CANDIDATE_DATE_TIME) + ")")
+                    .orElse(null);
+        }
+        if ("TODO".equals(type)) {
+            return todoRepository.findById(id)
+                    .filter(t -> t.getMember() != null && memberId.equals(t.getMember().getId()))
+                    .map(t -> t.getTitle() + " (" + t.getStartDate().format(CANDIDATE_DATE) + " 할 일)")
+                    .orElse(null);
+        }
+        return null;
     }
 
     private Long getLong(Map<String, Object> args, String key) {

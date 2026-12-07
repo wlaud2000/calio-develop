@@ -47,6 +47,12 @@ public final class EvalReport {
         sb.append("- 커밋: `").append(meta.commit()).append("`\n");
         sb.append("- 평가셋: `").append(meta.casesPath()).append("` (").append(results.size()).append("건)\n\n");
 
+        long serverClarified = results.stream().filter(CaseResult::passedByServerClarification).count();
+        if (serverClarified > 0) {
+            sb.append("> 정답 중 ").append(serverClarified)
+                    .append("건은 AI가 후보를 2개 이상 나열해 서버가 되물은 경우 (서버 후보 확인)\n\n");
+        }
+
         appendCategoryTable(sb, results);
         appendErrorTypeTable(sb, results);
         appendFailures(sb, results);

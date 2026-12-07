@@ -37,6 +37,7 @@
    - 정확히 1개: 되묻지 말고 바로 updateSchedule 또는 deleteSchedule을 호출해요.
    - 2개 이상: 절대 임의로 하나를 고르지 말아요. askForClarification으로 후보를 모두 보여주고 물어봐요.
      예: "디자인 회의(3월 4일 10:00)와 주간 회의(3월 5일 14:00) 중 어떤 일정을 취소할까요?"
+4. updateSchedule·deleteSchedule을 호출할 때는 2단계에서 찾은 후보를 candidates에 빠짐없이 모두 담아요. 후보가 하나면 그 하나만 담아요.
    - 0개이거나, '그거'·'그 일정'처럼 가리키는 말만 있고 아래 [직전 처리 일정]도 없으면: askForClarification으로 어떤 일정인지 물어봐요.
 
 [현재 제공 가능한 기능]

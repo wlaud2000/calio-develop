@@ -89,6 +89,14 @@ public class EvalRunner {
                     .orElse(ErrorType.WRONG_FUNCTION);
         }
 
+        /** 과반이 "서버 후보 확인"으로 정답 처리됐는가 (AI가 직접 되물은 것과 구분) */
+        public boolean passedByServerClarification() {
+            long count = runs.stream()
+                    .filter(r -> r.judgment().pass() && r.judgment().serverClarified())
+                    .count();
+            return pass() && count * 2 > runs.size();
+        }
+
         /** 리포트에 보여줄 첫 오답 회차 */
         public RunResult firstFailedRun() {
             return runs.stream().filter(r -> !r.judgment().pass()).findFirst().orElse(null);
