@@ -91,7 +91,7 @@ public class FunctionDefinitionBuilder{
         props.put("scope",          enumProp("사용자가 '이번만', '이후 전체' 등 범위를 직접 언급한 경우에만 포함. 명시하지 않았으면 절대 포함하지 말 것", "THIS_ONLY", "THIS_AND_AFTER"));
 
         return wrapFunction("updateSchedule",
-                "기존 일정 또는 할 일을 수정한다. 제목·시간·장소·메모 추가·메모 수정·메모 삭제 모두 이 함수로 처리한다. 반복 일정인데 사용자가 범위를 언급하지 않았으면 반드시 먼저 askForClarification으로 범위를 확인해야 한다. scope는 사용자가 직접 명시한 경우에만 포함한다.",
+                "기존 일정 또는 할 일을 수정한다. 사용자 조건(제목·날짜·시간)에 맞는 대상이 정확히 1개일 때만 호출한다. 2개 이상이면 호출하지 말고 askForClarification으로 후보를 물어본다. 제목·시간·장소·메모 추가·메모 수정·메모 삭제 모두 이 함수로 처리한다. 반복 일정인데 사용자가 범위를 언급하지 않았으면 반드시 먼저 askForClarification으로 범위를 확인해야 한다. scope는 사용자가 직접 명시한 경우에만 포함한다.",
                 props,
                 List.of("scheduleId", "scheduleType"));
     }
@@ -105,7 +105,7 @@ public class FunctionDefinitionBuilder{
         props.put("scope",          enumProp("사용자가 '이번만', '이후 전체' 등 범위를 직접 언급한 경우에만 포함. 명시하지 않았으면 절대 포함하지 말 것", "THIS_ONLY", "THIS_AND_AFTER"));
 
         return wrapFunction("deleteSchedule",
-                "일정 또는 할 일을 삭제한다. 반복 일정인데 사용자가 범위를 언급하지 않았으면 반드시 먼저 askForClarification으로 범위를 확인해야 한다. scope는 사용자가 직접 명시한 경우에만 포함한다.",
+                "일정 또는 할 일을 삭제한다. 사용자 조건(제목·날짜·시간)에 맞는 대상이 정확히 1개일 때만 호출한다. 2개 이상이면 호출하지 말고 askForClarification으로 후보를 물어본다. 반복 일정인데 사용자가 범위를 언급하지 않았으면 반드시 먼저 askForClarification으로 범위를 확인해야 한다. scope는 사용자가 직접 명시한 경우에만 포함한다.",
                 props,
                 List.of("scheduleId", "scheduleType"));
     }
